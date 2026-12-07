@@ -44,7 +44,11 @@
         "Nolan Winter",
         "Ivan Juric"
       ],
-      "bench": [{"fromGame": 1, "player": "Ivan Juric"}, {"fromGame": 4, "player": "Moustapha Thiam"}],
+      "bench": [
+        {"fromGame": 1, "player": "Ivan Juric"},
+        {"fromGame": 4, "player": "Moustapha Thiam"},
+        {"fromGame": 11, "player": "Trey McKenney"}
+      ],
       "pickups": []
     },
     "Falan": {

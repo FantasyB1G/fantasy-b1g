@@ -222,6 +222,10 @@ def espn_schedule(school, season):
     out = []
     for e in sorted(d.get("events", []), key=lambda x: x["date"]):
         c = e["competitions"][0]
+        # a postponed game stays listed on its old date; it would shift every
+        # later game # by one (a rescheduled game shows up again on its new date)
+        if (c.get("status") or {}).get("type", {}).get("name") in ("STATUS_POSTPONED", "STATUS_CANCELED", "STATUS_CANCELLED"):
+            continue
         me = next(x for x in c["competitors"] if str(x["id"]) == tid)
         opp = next(x for x in c["competitors"] if str(x["id"]) != tid)
         tv = [n for b in c.get("broadcasts", []) for n in ([b["media"]["shortName"]] if b.get("media") else b.get("names", []))]

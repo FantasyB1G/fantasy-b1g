@@ -241,6 +241,8 @@ input[type="search"] { min-width: 0; width: 220px; max-width: 100%; }
 .mx td.c { font-variant-numeric: tabular-nums; border-radius: 4px; }
 .mx td.c.nc { color: var(--muted); }
 .mx td.c.off { color: transparent; }
+.mx td.c .add { color: var(--good); font-weight: 800; margin-right: 1px; }
+.mx td.c .proj { opacity: 0.6; font-style: italic; }
 .mx tr.total td { font-weight: 650; }
 
 /* ---------- chart ---------- */

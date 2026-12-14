@@ -373,6 +373,8 @@
     head += th("Tot", 1);
     var lines = {};
     playerLines(team).forEach(function (l) { lines[l.p] = l; });
+    var added = {};  // picked-up player -> his first game
+    (team.pickups || []).forEach(function (pk) { if (pk.fromGame) added[pk.add] = pk; });
     var rows = order.map(function (p) {
       var cells = "";
       team.games.forEach(function (g, gi) {
@@ -383,9 +385,13 @@
         tipTxt += stats ? stats.join("-") + " (pts-reb-ast-stl-blk)" : r.st === "dnp" ? "did not play" : r.st === "pending" ? "upcoming" : "no stats";
         if (r.b) tipTxt += r.sub ? " [bench, subbed in]" : " [bench]";
         if (r.rep) tipTxt += " [benched: bench player subbed in]";
-        if (r.s) cells += "<td class='c' style='" + heat(sum(r.s)) + "' title='" + esc(tipTxt) + "'>" + sum(r.s) + "</td>";
-        else if (r.x) cells += "<td class='c nc' title='" + esc(tipTxt) + "'>(" + sum(r.x) + ")</td>";
-        else cells += "<td class='c nc' title='" + esc(tipTxt) + "'>" + (r.st === "pending" ? "" : r.b ? "bn" : "-") + "</td>";
+        var pk = added[p] && added[p].fromGame === gi + 1 ? added[p] : null;
+        if (pk) tipTxt += " [picked up" + (pk.date ? " " + pk.date : "") + " for " + pk.drop + "]";
+        var mark = pk ? '<span class="add">+</span>' : "";
+        if (r.s) cells += "<td class='c' style='" + heat(sum(r.s)) + "' title='" + esc(tipTxt) + "'>" + mark + sum(r.s) + "</td>";
+        else if (r.x) cells += "<td class='c nc' title='" + esc(tipTxt) + "'>" + mark + "(" + sum(r.x) + ")</td>";
+        else if (r.st === "pending") cells += "<td class='c nc' title='" + esc(tipTxt) + "'>" + mark + (r.b ? '<span class="proj">bn</span>' : "") + "</td>";  // upcoming: show who's set to sit
+        else cells += "<td class='c nc' title='" + esc(tipTxt) + "'>" + mark + (r.b ? "bn" : "-") + "</td>";
       });
       var l = lines[p];
       return "<tr><td class='pl'>" + plink(p) + "</td>" + cells + "<td class='n strong'>" + fmt(l ? l.t : 0) + "</td></tr>";
@@ -394,7 +400,7 @@
     tot.forEach(function (s) { tcells += "<td class='c'>" + (s.any ? s.t : "") + "</td>"; });
     rows.push("<tr class='total'><td class='pl'>Team</td>" + tcells + "<td class='n'>" + fmt(sum(tot.map(function (s) { return s.t; }))) + "</td></tr>");
     return table(head, rows, "mx") + '<p class="muted" style="font-size:12px;margin:8px 0 0">Fantasy points (PTS+REB+AST+STL+BLK) per game. ' +
-      "(n) = bench player, not counted. Hover a cell for the stat line.</p>";
+      "(n) = bench player, not counted. bn in an upcoming game = set to start on the bench. + = first game after a pickup. Hover a cell for the stat line.</p>";
   }
 
   function seasonPlayersTable(season, m) {

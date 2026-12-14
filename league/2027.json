@@ -68,7 +68,7 @@
         "Jeremy Fears Jr"
       ],
       "bench": [{"fromGame": 1, "player": "Samet Yigitoglu"}, {"fromGame": 5, "player": "Tariq Francis"}],
-      "pickups": []
+      "pickups": [{"date": "2026-12-15", "add": "JP Estrella", "drop": "Tariq Francis"}]
     }
   },
   "players": {

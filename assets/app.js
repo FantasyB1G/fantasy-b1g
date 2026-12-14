@@ -1561,6 +1561,250 @@
     }
   }
 
+  // ------------------------------------------------------------ secret santa
+  // Hidden page (#/santa, not in the nav): 15 presents under a tree, each a
+  // random retired league player. Which player is in which box, and which
+  // boxes are open, is kept per browser so a reload doesn't rewrap them.
+  var SANTA_N = 15;
+  // left %, bottom %, width %, height/width; listed back to front
+  var GIFT_SPOTS = [[25, 17, 8, 0.8], [33, 18.5, 7, 1.1], [61, 18.5, 7, 0.9], [68, 17, 9, 0.75], [43, 19.5, 6, 1], [52, 19.5, 6.5, 0.8],
+    [7, 9, 11, 0.7], [19, 8, 9, 1.05], [36, 8, 11, 0.75], [50, 7.5, 10, 0.95], [63, 8, 11, 0.7], [77, 9, 10, 0.9],
+    [13, 1, 12, 0.72], [42, 0.5, 13, 0.62], [70, 1, 12, 0.8]];
+  var GIFT_COLORS = [["#c62828", "#f2c14e"], ["#1e7a46", "#f4f1ea"], ["#2a5db0", "#f2c14e"], ["#f4f1ea", "#c62828"], ["#7b3fa0", "#f4f1ea"],
+    ["#d9822b", "#1e7a46"], ["#0f6e6e", "#f4f1ea"], ["#b0173c", "#f4f1ea"], ["#f2c14e", "#c62828"], ["#24395f", "#d9d9d9"]];
+  var GRADES = [
+    { id: "empty", max: 0, label: "An empty box", quips: [
+      "{name} made a roster but never logged a single fantasy game. You unwrapped an empty box, which is still more than he ever gave his owner.",
+      "Shake it all you want. There&rsquo;s nothing in here. {last} never played a counted game." ] },
+    { id: "coal", max: 12, label: "Lump of coal", quips: [
+      "{avg} fantasy points a night. Santa didn&rsquo;t even wrap this one, he just left the soot on it.",
+      "Somebody was naughty. {avg} per game is technically a gift, the same way coal is technically fuel.",
+      "This is a lump of coal with a jersey number. At least coal keeps you warm.",
+      "Check the receipt. Oh wait, there isn&rsquo;t one. Nobody is taking this back." ] },
+    { id: "sweater", max: 17, label: "Ugly sweater", quips: [
+      "Itchy, unflattering, and you&rsquo;ll only pull it out once a year. {avg} fantasy points a night.",
+      "Like getting socks: technically you needed them, but nobody wanted them.",
+      "Grandma tried. {last} tried. Neither of them really got there.",
+      "It&rsquo;s the thought that counts, and not a lot of thought went into this one." ] },
+    { id: "card", max: 22, label: "Applebee&rsquo;s gift card", quips: [
+      "Perfectly fine. Nobody&rsquo;s posting about it, but you&rsquo;ll use it eventually.",
+      "{avg} fantasy points a night: useful, forgettable, regifted by February.",
+      "The kind of gift you say &ldquo;oh, nice&rdquo; about and mean about 60%.",
+      "Solid role player. Santa found him in the clearance aisle, but he works." ] },
+    { id: "airpods", max: 26, label: "New AirPods", quips: [
+      "Now we&rsquo;re talking. {avg} a night is a gift you actually keep.",
+      "Not the top item on your list, but Santa definitely read the list.",
+      "A starter every night. No gift receipt needed: you&rsquo;re not returning this.",
+      "Nice. Somebody in the North Pole did their homework." ] },
+    { id: "ps5", max: 30, label: "A PS5", quips: [
+      "Someone&rsquo;s been very good this year. This is the gift you show off at the family party.",
+      "This is the one you save to open last on purpose.",
+      "Absolute sleigh. {avg} a night has the rest of the league checking the naughty list.",
+      "The other managers are going to want to see the receipt on this one." ] },
+    { id: "bbgun", max: Infinity, label: "Red Ryder BB gun", quips: [
+      "The official Red Ryder carbine action 200-shot range model air rifle of fantasy players. You&rsquo;ll shoot your eye out.",
+      "{avg} fantasy points a night. Santa pulled him out of his own starting lineup to give him to you.",
+      "Every other gift under this tree just got worse by comparison.",
+      "Merry Christmas, you lucky dog. This is the one everybody wanted." ] },
+  ];
+  function santaGrade(p) {
+    if (!p.gp) return GRADES[0];
+    for (var i = 1; i < GRADES.length; i++) if (p.avg < GRADES[i].max) return GRADES[i];
+  }
+  function santaPool() {
+    return IDX.players.filter(function (p) { return p.status !== "active" && p.status !== "mmOnly" && p.years.length; });
+  }
+  function santaShuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+  function pageSanta() {
+    var pool = santaPool(), byKey = {};
+    pool.forEach(function (p) { byKey[p.key] = p; });
+    var st = null;
+    try { st = JSON.parse(localStorage.getItem("santa") || "null"); } catch (e) { /* private mode */ }
+    if (!st || !st.keys || st.keys.length !== SANTA_N || st.keys.some(function (k) { return !byKey[k]; })) st = null;
+    function wrap() { return { keys: santaShuffle(pool).slice(0, SANTA_N).map(function (p) { return p.key; }), open: [] }; }
+    st = st || wrap();
+    function save() { try { localStorage.setItem("santa", JSON.stringify(st)); } catch (e) { /* private mode */ } }
+    save();
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var muted = false, hoho = null;
+    try { muted = localStorage.getItem("santaMuted") === "1"; } catch (e) { /* private mode */ }
+    // ho ho ho (CC0, sovy on freesound.org); loaded on the first open, then reused
+    function jingle() {
+      if (muted) return;
+      hoho = hoho || new Audio("assets/sounds/ho-ho-ho.mp3");
+      try { hoho.currentTime = 0; var pr = hoho.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) { /* no audio */ }
+    }
+
+    var flakes = "";
+    for (var i = 0; i < (reduce ? 0 : 70); i++) {
+      flakes += '<i style="left:' + (Math.random() * 100).toFixed(1) + "%;--s:" + (2 + Math.random() * 4).toFixed(1) + "px;--d:" + (7 + Math.random() * 9).toFixed(1) +
+        "s;animation-delay:-" + (Math.random() * 16).toFixed(1) + "s;--x:" + (Math.random() * 40 - 20).toFixed(0) + 'px"></i>';
+    }
+    var stars = "";
+    for (i = 0; i < 40; i++) stars += '<circle cx="' + (Math.random() * 800).toFixed(0) + '" cy="' + (Math.random() * 260).toFixed(0) + '" r="' + (0.6 + Math.random() * 1.2).toFixed(1) +
+      '" style="animation-delay:-' + (Math.random() * 4).toFixed(1) + 's"/>';
+
+    app.innerHTML = '<div class="page-head"><div><h1>Fantasy B1G Secret Santa</h1><div class="sub">Fifteen presents, fifteen former league players. Pick one and find out if you were naughty or nice.</div></div></div>' +
+      '<div class="santa-scene" id="sn-scene"><svg class="santa-sky" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<circle class="moon" cx="680" cy="90" r="34"/><g class="stars">' + stars + "</g>" +
+      '<path class="hill" d="M0 470 Q200 420 400 455 T800 440 V600 H0Z"/><path class="ground" d="M0 500 Q400 470 800 500 V600 H0Z"/></svg>' +
+      santaTree() + '<div class="santa-gifts" id="sn-gifts"></div><div class="santa-snow" aria-hidden="true">' + flakes + "</div></div>" +
+      '<div class="santa-bar"><span id="sn-count"></span><span class="santa-best" id="sn-best"></span><button type="button" class="btn ghost" id="sn-mute"></button><button type="button" class="btn ghost" id="sn-rewrap">Rewrap all</button></div>' +
+      '<div class="santa-opened" id="sn-opened"></div>' +
+      '<dialog class="santa-card" id="sn-card"><div id="sn-body"></div></dialog>';
+
+    var giftsEl = document.getElementById("sn-gifts"), dlg = document.getElementById("sn-card");
+    function drawGifts() {
+      giftsEl.innerHTML = GIFT_SPOTS.map(function (s, i) {
+        var c = GIFT_COLORS[i % GIFT_COLORS.length], p = byKey[st.keys[i]], open = st.open.indexOf(i) >= 0, g = santaGrade(p);
+        var peek = !open ? "" : g.id === "coal" || g.id === "empty" ? '<span class="g-peek coal"></span>' :
+          '<span class="g-peek">' + logo((p.schools && p.schools[p.schools.length - 1]) || p.school, 40) + "</span>";
+        return '<button type="button" class="gift' + (open ? " open" : "") + '" data-i="' + i + '" style="--gl:' + s[0] + "%;bottom:" + s[1] + "%;--gw:" + s[2] +
+          "%;aspect-ratio:1/" + s[3] + ";z-index:" + (i + 2) + ";--c:" + c[0] + ";--r:" + c[1] + ";--tilt:" + ((i * 37) % 7 - 3) + 'deg" aria-label="' +
+          (open ? esc(p.name) + ", opened" : "Present " + (i + 1)) + '">' + peek + '<span class="g-box"></span><span class="g-lid"><span class="g-bow"></span></span></button>';
+      }).join("");
+      var got = st.open.map(function (i) { return byKey[st.keys[i]]; });
+      document.getElementById("sn-count").innerHTML = "<b>" + got.length + "</b> of " + SANTA_N + " opened";
+      var best = got.slice().sort(function (a, b) { return b.avg - a.avg; });
+      document.getElementById("sn-best").innerHTML = got.length > 1 ? "Best so far: <b>" + esc(best[0].name) + "</b> (" + fmt1(best[0].avg) + ") &middot; Worst: <b>" +
+        esc(best[best.length - 1].name) + "</b> (" + fmt1(best[best.length - 1].avg) + ")" : "";
+      document.getElementById("sn-opened").innerHTML = st.open.map(function (i) {
+        var p = byKey[st.keys[i]], g = santaGrade(p);
+        return '<button type="button" class="santa-chip g-' + g.id + '" data-i="' + i + '">' + logo(p.school, 16) + "<b>" + esc(p.name) + "</b><span>" + fmt1(p.avg) + " &middot; " + g.label + "</span></button>";
+      }).join("");
+    }
+    function burst(btn, coal) {
+      var scene = document.getElementById("sn-scene"), r = btn.getBoundingClientRect(), sr = scene.getBoundingClientRect();
+      var cx = r.left - sr.left + r.width / 2, cy = r.top - sr.top + r.height * 0.3;
+      var colors = coal ? ["#222", "#3a3a3a", "#555"] : ["#f2c14e", "#c62828", "#1e7a46", "#ffffff", "#2a5db0"];
+      for (var k = 0; k < (reduce ? 0 : coal ? 14 : 30); k++) {
+        var d = document.createElement("i");
+        d.className = coal ? "soot" : "confetti";
+        var a = Math.random() * Math.PI - Math.PI, dist = 40 + Math.random() * 90;
+        d.style.cssText = "left:" + cx + "px;top:" + cy + "px;background:" + pick(colors) + ";--dx:" + (Math.cos(a) * dist).toFixed(0) + "px;--dy:" + (Math.sin(a) * dist).toFixed(0) + "px;--rot:" + (Math.random() * 720 - 360).toFixed(0) + "deg";
+        scene.appendChild(d);
+        setTimeout(function (el) { el.remove(); }.bind(null, d), 1300);
+      }
+    }
+    function openGift(i, btn) {
+      var p = byKey[st.keys[i]];
+      if (st.open.indexOf(i) >= 0) return showCard(p);
+      if (btn.classList.contains("shaking")) return;
+      btn.classList.add("shaking");
+      jingle();
+      setTimeout(function () {
+        st.open.push(i); save();
+        btn.classList.remove("shaking"); btn.classList.add("open");
+        var g = santaGrade(p);
+        burst(btn, g.id === "coal" || g.id === "empty");
+        setTimeout(function () { drawGifts(); showCard(p); }, reduce ? 0 : 650);
+      }, reduce ? 0 : 700);
+    }
+    giftsEl.addEventListener("click", function (e) {
+      var b = e.target.closest(".gift");
+      if (b) openGift(Number(b.getAttribute("data-i")), b);
+    });
+    document.getElementById("sn-opened").addEventListener("click", function (e) {
+      var b = e.target.closest(".santa-chip");
+      if (b) showCard(byKey[st.keys[Number(b.getAttribute("data-i"))]]);
+    });
+    var muteBtn = document.getElementById("sn-mute");
+    function drawMute() { muteBtn.textContent = muted ? "Sound off" : "Sound on"; muteBtn.setAttribute("aria-pressed", muted ? "true" : "false"); }
+    muteBtn.addEventListener("click", function () {
+      muted = !muted;
+      if (muted && hoho) hoho.pause();
+      try { localStorage.setItem("santaMuted", muted ? "1" : ""); } catch (e) { /* private mode */ }
+      drawMute();
+    });
+    drawMute();
+    document.getElementById("sn-rewrap").addEventListener("click", function () {
+      if (st.open.length && !confirm("Rewrap all 15 presents with new players?")) return;
+      st = wrap(); save(); drawGifts();
+    });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close(); });
+    drawGifts();
+
+    function showCard(p) {
+      var g = santaGrade(p), last = p.name.split(" ").slice(1).join(" ") || p.name;
+      var fill = function (s) { return s.replace(/\{name\}/g, esc(p.name)).replace(/\{last\}/g, esc(last)).replace(/\{avg\}/g, fmt1(p.avg)); };
+      var extras = [];
+      if (p.status === "hof") extras.push("Bonus: he&rsquo;s a Hall of Famer, so this one comes with a display case.");
+      if (p.rings) extras.push("Comes with " + (p.rings > 1 ? p.rings + " championship rings" : "a championship ring") + ". Gift-wrapped in gold.");
+      if (p.gp && p.gp < 8) extras.push("Small print: only " + p.gp + " game" + (p.gp > 1 ? "s" : "") + " in the league. Santa ran out of wrapping paper.");
+      var schools = (p.schools && p.schools.length ? p.schools : [p.school]).filter(Boolean);
+      var seasons = p.seasons.map(function (s) {
+        return "<tr><td>" + seasonLabel(s.year) + "</td><td>" + mgr(s.m) + "</td><td class='n'>" + s.gp + "</td>" + statCells(s.s) + "<td class='n strong'>" + fmt(s.t) + "</td><td class='n'>" + fmt1(s.gp ? s.t / s.gp : 0) + "</td></tr>";
+      });
+      if (seasons.length > 1) seasons.push("<tr class='total'><td>Career</td><td></td><td class='n'>" + p.gp + "</td>" + statCells(p.s) + "<td class='n'>" + fmt(p.t) + "</td><td class='n'>" + fmt1(p.avg) + "</td></tr>");
+      document.getElementById("sn-body").innerHTML =
+        '<div class="sc-top g-' + g.id + '"><button type="button" class="sc-x" data-close aria-label="Close">&times;</button>' +
+        '<div class="sc-kicker">You got&hellip;</div><h2>' + esc(p.name) + " " + statusBadge(p.status === "hof" ? "hof" : "") + "</h2>" +
+        '<div class="sc-sub">' + schools.map(function (s) { return '<span class="quiz-sch">' + logo(s, 18) + esc(s) + "</span>"; }).join(" &rarr; ") + " &middot; " + yearsText(p.years) +
+        " &middot; " + p.owners.map(function (m) { return '<span class="mgr">' + sw(m) + "<span>" + esc(m) + "</span></span>"; }).join(" ") + "</div>" +
+        '<div class="sc-grade">' + g.label + "</div></div>" +
+        '<div class="sc-main"><p class="sc-quip">' + fill(pick(g.quips)) + (extras.length ? " " + extras.join(" ") : "") + "</p>" +
+        '<div class="sc-tiles"><div><b>' + fmt1(p.avg) + "</b><span>FP per game</span></div><div><b>" + fmt(p.gp) + "</b><span>Games</span></div><div><b>" + fmt(p.t) +
+        "</b><span>Career FP</span></div><div><b>" + (p.rings || 0) + "</b><span>Rings</span></div></div>" +
+        '<div class="sc-line">' + p.s.map(function (v, i) { return "<span><b>" + fmt(v) + "</b> " + LABEL[STATS[i]].toLowerCase() + "</span>"; }).join("") + "</div>" +
+        '<h3>Season by season</h3>' + table("<th>Season</th><th>Owner</th>" + th("GP", 1) + statHeads() + th("FP", 1) + th("Avg", 1), seasons) +
+        '<div class="sc-game" id="sn-game"><span class="muted">Digging a random night out of the archives&hellip;</span></div>' +
+        '<div class="sc-foot"><a href="#/player/' + encodeURIComponent(p.key) + '" data-close>Full career page</a><button type="button" class="btn" data-close>Back to the tree</button></div></div>';
+      if (!dlg.open) dlg.showModal();
+      dlg.scrollTop = 0;
+      Promise.all(p.years.map(seasonFile)).then(function (files) {
+        var games = [];
+        files.forEach(function (season) {
+          season.managers.forEach(function (m) {
+            var t = season.teams[m];
+            if (!t) return;
+            t.games.forEach(function (gm, gi) {
+              gm.forEach(function (r) { if (r.p && r.s && pkey(r.p) === p.key) games.push({ y: season.year, n: gi + 1, o: r.o, s: r.s, fp: sum(r.s) }); });
+            });
+          });
+        });
+        var el = document.getElementById("sn-game");
+        if (!el) return;
+        if (!games.length) { el.innerHTML = "<h3>A random night</h3><p>We searched the archives. He never put up a counted stat line. Not one.</p>"; return; }
+        var r = pick(games), best = games.slice().sort(function (a, b) { return b.fp - a.fp; })[0];
+        var note = r.fp >= 45 ? "A Christmas miracle." : r.fp >= 35 ? "Breakfast-in-bed stuff." : r.fp >= 25 ? "Stocking: stuffed." : r.fp === 0 ? "A big pile of nothing, wrapped in a bow." : r.fp <= 8 ? "The elves could have done better." : "";
+        function line(x) {
+          return x.s.map(function (v, i) { return v + " " + LABEL[STATS[i]].toLowerCase(); }).join(", ") + " = <b>" + x.fp + " FP</b>";
+        }
+        el.innerHTML = "<h3>A random night from the archives</h3><p class='sc-night'><span class='muted'>" + seasonLabel(r.y) + ", game " + r.n + " " + esc(r.o || "") + "</span><br>" + line(r) + (note ? " <em>" + note + "</em>" : "") + "</p>" +
+          (best !== r ? "<p class='muted' style='font-size:13px;margin:4px 0 0'>Career best: " + best.fp + " FP, " + seasonLabel(best.y) + " " + esc(best.o || "") + "</p>" : "");
+      });
+    }
+  }
+  function santaTree() {
+    var orn = [[200, 120, "#f2c14e"], [168, 150, "#c62828"], [232, 156, "#2a9df4"], [150, 210, "#f2c14e"], [205, 200, "#e85d9c"], [252, 222, "#c62828"],
+      [180, 240, "#2a9df4"], [128, 290, "#c62828"], [170, 300, "#f2c14e"], [222, 282, "#2a9df4"], [268, 300, "#f2c14e"], [110, 340, "#2a9df4"],
+      [150, 345, "#e85d9c"], [200, 330, "#c62828"], [245, 345, "#2a9df4"], [290, 338, "#e85d9c"]];
+    var lights = "", k = 0;
+    [[[150, 155], [200, 168], [252, 150]], [[120, 245], [200, 262], [282, 240]], [[95, 320], [200, 345], [306, 318]]].forEach(function (row) {
+      for (var t = 0.05; t < 1; t += 0.1) {
+        var a = row[0], b = row[1], c = row[2], u = 1 - t;
+        var x = u * u * a[0] + 2 * u * t * b[0] + t * t * c[0], y = u * u * a[1] + 2 * u * t * b[1] + t * t * c[1];
+        lights += '<circle cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="3.2" fill="' + ["#ffe27a", "#ff6b6b", "#7bd3ff", "#9dff8a"][k % 4] + '" style="animation-delay:' + ((k++ % 5) * 0.3).toFixed(1) + 's"/>';
+      }
+    });
+    return '<svg class="santa-tree" viewBox="0 0 400 420" aria-hidden="true"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#1f6b3a"/><stop offset="0.5" stop-color="#2d8a4c"/><stop offset="1" stop-color="#175530"/></linearGradient>' +
+      '<radialGradient id="sg"><stop offset="0" stop-color="#fff6c4"/><stop offset="1" stop-color="#fff6c4" stop-opacity="0"/></radialGradient></defs>' +
+      '<rect x="180" y="355" width="40" height="50" rx="4" fill="#6b4226"/>' +
+      '<path d="M200 165 L50 368 Q200 390 350 368Z" fill="url(#tg)"/><path d="M200 100 L80 275 Q200 296 320 275Z" fill="url(#tg)"/><path d="M200 42 L112 180 Q200 198 288 180Z" fill="url(#tg)"/>' +
+      '<g class="garland">' + [[[150, 155], [200, 168], [252, 150]], [[120, 245], [200, 262], [282, 240]], [[95, 320], [200, 345], [306, 318]]].map(function (r) {
+        return '<path d="M' + r[0] + " Q" + r[1] + " " + r[2] + '" fill="none" stroke="#f2c14e" stroke-width="1.6" opacity="0.55"/>';
+      }).join("") + '</g><g class="lights">' + lights + "</g><g>" + orn.map(function (o) {
+        return '<circle cx="' + o[0] + '" cy="' + o[1] + '" r="7" fill="' + o[2] + '"/><circle cx="' + (o[0] - 2.5) + '" cy="' + (o[1] - 2.5) + '" r="2" fill="#fff" opacity="0.6"/>';
+      }).join("") + '</g><circle class="star-glow" cx="200" cy="40" r="34" fill="url(#sg)"/>' +
+      '<path class="star" d="M200 18 L206.5 33 L223 34.5 L210.5 45 L214.5 61 L200 52.5 L185.5 61 L189.5 45 L177 34.5 L193.5 33Z" fill="#ffd54a" stroke="#e8a800" stroke-width="1.2"/></svg>';
+  }
+
   // ------------------------------------------------------------ router
   function route(keepScroll) {
     resizeHandlers = [];
@@ -1588,6 +1832,7 @@
       else if (page === "team") p = pageTeam(parts[1]);
       else if (page === "manager") p = pageManager(parts[1]);
       else if (page === "quiz") p = pageQuiz();
+      else if (page === "santa") p = pageSanta();
       else notFound();
     } catch (e) { showError(e); }
     if (p && p.catch) p.catch(showError);

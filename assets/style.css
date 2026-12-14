@@ -421,3 +421,132 @@ main.quiz-with-board { max-width: 1840px; }
 }
 .quiz-board-tbl td.own { white-space: normal; min-width: 70px; }
 .quiz-board-tbl td.own .mgr { margin-right: 4px; }
+
+/* ---------- secret santa (#/santa) ---------- */
+.santa-scene {
+  position: relative; overflow: hidden; border-radius: var(--radius);
+  aspect-ratio: 4 / 3; max-height: 78vh; margin: 0 auto 12px; width: 100%;
+  background: linear-gradient(#0b1530, #1b2d5a 60%, #2c4277);
+  box-shadow: var(--shadow); user-select: none;
+}
+.santa-sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+.santa-sky .moon { fill: #f4f1dc; filter: drop-shadow(0 0 18px rgba(255, 250, 220, 0.6)); }
+.santa-sky .stars circle { fill: #fff; animation: santa-twinkle 4s ease-in-out infinite; }
+.santa-sky .hill { fill: #dfe8f3; opacity: 0.55; }
+.santa-sky .ground { fill: #eef3f9; }
+.santa-tree { position: absolute; left: 50%; bottom: 13%; height: 80%; transform: translateX(-50%); overflow: visible; }
+.santa-tree .lights circle { animation: santa-blink 1.6s ease-in-out infinite alternate; }
+.santa-tree .star { transform-origin: 200px 40px; animation: santa-star 3s ease-in-out infinite; }
+.santa-tree .star-glow { animation: santa-glow 3s ease-in-out infinite; }
+.santa-gifts { position: absolute; inset: 0; pointer-events: none; }
+.santa-snow { position: absolute; inset: 0; pointer-events: none; }
+.santa-snow i {
+  position: absolute; top: -10px; width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: 0.85;
+  animation: santa-fall var(--d) linear infinite;
+}
+.gift {
+  position: absolute; pointer-events: auto; width: calc(var(--gw) * var(--k, 1)); left: calc(var(--gl) - var(--gw) * (var(--k, 1) - 1) / 2); padding: 0; border: 0; background: none; cursor: pointer;
+  transform: rotate(var(--tilt)); transform-origin: 50% 100%; transition: transform 0.15s ease, filter 0.15s ease;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.3));
+}
+.gift:hover:not(.open), .gift:focus-visible { transform: rotate(var(--tilt)) translateY(-4%) scale(1.06); filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35)) brightness(1.08); }
+.gift:focus-visible { outline: 2px solid #ffe27a; outline-offset: 3px; }
+.gift .g-box, .gift .g-lid { position: absolute; display: block; border-radius: 3px; }
+.gift .g-box {
+  left: 0; right: 0; bottom: 0; top: 24%;
+  background: linear-gradient(90deg, transparent 43%, var(--r) 43%, var(--r) 57%, transparent 57%), var(--c);
+  box-shadow: inset -6px 0 0 rgba(0, 0, 0, 0.12);
+}
+.gift .g-lid {
+  left: -5%; right: -5%; top: 10%; height: 18%; z-index: 2;
+  background: linear-gradient(90deg, transparent 43%, var(--r) 43%, var(--r) 57%, transparent 57%), var(--c);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15); transition: transform 0.55s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.gift .g-bow { position: absolute; left: 50%; bottom: 86%; width: 46%; height: 0; }
+.gift .g-bow::before, .gift .g-bow::after {
+  content: ""; position: absolute; bottom: 0; width: 50%; aspect-ratio: 1.15; background: var(--r);
+  border-radius: 60% 60% 8% 60%; box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.18);
+}
+.gift .g-bow::before { right: 46%; transform: rotate(-12deg); transform-origin: 100% 100%; }
+.gift .g-bow::after { left: 46%; transform: scaleX(-1) rotate(-12deg); transform-origin: 0 100%; }
+.gift.shaking { animation: santa-shake 0.7s ease-in-out; }
+.gift.open .g-lid { transform: translate(-38%, -95%) rotate(-28deg); }
+.gift.open .g-box { box-shadow: inset 0 10px 10px -4px rgba(0, 0, 0, 0.45), inset -6px 0 0 rgba(0, 0, 0, 0.12); }
+.g-peek { position: absolute; left: 50%; top: 2%; width: 55%; z-index: 1; transform: translateX(-50%); animation: santa-pop 0.5s ease-out both; }
+.g-peek .tlogo { width: 100%; height: auto; display: block; background: #fff; border-radius: 6px; padding: 2px; }
+.g-peek.coal { aspect-ratio: 1.3; top: 14%; border-radius: 45% 55% 40% 50%; background: radial-gradient(circle at 35% 35%, #4a4a4a, #111 70%); }
+.santa-scene .confetti, .santa-scene .soot {
+  position: absolute; width: 7px; height: 11px; z-index: 50; pointer-events: none; border-radius: 1px;
+  animation: santa-burst 1.2s cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+}
+.santa-scene .soot { width: 14px; height: 14px; border-radius: 50%; opacity: 0.7; filter: blur(2px); }
+.santa-bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 14px; margin-bottom: 10px; }
+.santa-bar #sn-mute { margin-left: auto; }
+.santa-best { color: var(--ink-2); }
+.santa-opened { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.santa-chip {
+  display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; cursor: pointer;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-left: 4px solid var(--g, var(--axis));
+  border-radius: 8px; padding: 5px 10px;
+}
+.santa-chip span { color: var(--muted); }
+.g-empty, .g-coal { --g: #3a3a3a; --g-ink: #fff; }
+.g-sweater { --g: #b3261e; --g-ink: #fff; }
+.g-card { --g: #a06b00; --g-ink: #fff; }
+.g-airpods { --g: #1c5cab; --g-ink: #fff; }
+.g-ps5 { --g: #1e7a46; --g-ink: #fff; }
+.g-bbgun { --g: #b8860b; --g-ink: #fff; }
+.santa-card {
+  width: min(640px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 0; border: 0; border-radius: 14px;
+  background: var(--surface); color: var(--ink); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45); overflow: auto;
+}
+.santa-card::backdrop { background: rgba(5, 10, 25, 0.6); backdrop-filter: blur(2px); }
+.santa-card[open] { animation: santa-card-in 0.35s cubic-bezier(0.2, 1.2, 0.4, 1); }
+.sc-top {
+  position: relative; padding: 18px 20px 16px; color: #fff;
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0 12px, transparent 12px 24px), var(--g);
+}
+.sc-top h2 { font-size: 26px; margin: 2px 0 6px; }
+.sc-kicker { font-size: 13px; text-transform: uppercase; letter-spacing: 0.8px; opacity: 0.85; }
+.sc-sub { font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.sc-sub .mgr { color: #fff; font-weight: 600; gap: 5px; }
+.sc-sub .tlogo { background: #fff; border-radius: 3px; }
+.sc-grade { display: inline-block; margin-top: 10px; font-weight: 750; font-size: 15px; padding: 4px 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.25); }
+.sc-x { position: absolute; top: 8px; right: 10px; font-size: 26px; line-height: 1; background: none; border: 0; color: #fff; cursor: pointer; opacity: 0.8; }
+.sc-main { padding: 16px 20px 18px; }
+.sc-main h3 { margin: 16px 0 6px; }
+.sc-quip { font-size: 16px; line-height: 1.5; margin: 0 0 14px; }
+.sc-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.sc-tiles div { background: var(--surface-2); border-radius: 8px; padding: 8px 10px; }
+.sc-tiles b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+.sc-tiles span { font-size: 12px; color: var(--muted); }
+.sc-line { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+.sc-main table { font-size: 13px; }
+.sc-main th, .sc-main td { padding: 4px 6px; }
+.sc-main .mgr { gap: 5px; font-weight: 500; }
+.sc-game { margin-top: 4px; }
+.sc-night { margin: 0; font-size: 15px; line-height: 1.6; }
+.sc-night em { color: var(--good); font-style: normal; font-weight: 650; }
+.sc-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; gap: 10px; }
+@media (max-width: 600px) {
+  .santa-scene { aspect-ratio: 3 / 4; }
+  .santa-tree { height: 64%; bottom: 22%; }
+  .gift { --k: 1.4; }
+  .sc-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@keyframes santa-fall { to { transform: translate(var(--x), 105vh); } }
+@keyframes santa-twinkle { 50% { opacity: 0.25; } }
+@keyframes santa-blink { from { opacity: 1; } to { opacity: 0.25; } }
+@keyframes santa-star { 50% { transform: scale(1.12) rotate(6deg); } }
+@keyframes santa-glow { 50% { opacity: 0.45; } }
+@keyframes santa-shake {
+  0%, 100% { transform: rotate(var(--tilt)); }
+  15% { transform: rotate(-9deg) translateY(-3%); } 30% { transform: rotate(8deg); } 45% { transform: rotate(-7deg) translateY(-5%); }
+  60% { transform: rotate(6deg); } 75% { transform: rotate(-4deg) scale(1.08); }
+}
+@keyframes santa-pop { from { transform: translate(-50%, 60%) scale(0.4); opacity: 0; } to { transform: translate(-50%, 0) scale(1); opacity: 1; } }
+@keyframes santa-burst { to { transform: translate(var(--dx), calc(var(--dy) + 60px)) rotate(var(--rot)); opacity: 0; } }
+@keyframes santa-card-in { from { transform: translateY(20px) scale(0.96); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .santa-scene *, .santa-card { animation: none !important; transition: none !important; }
+}

@@ -17,9 +17,10 @@
       "bench": [
         {"fromGame": 1, "player": "Jack Karasinski"},
         {"fromGame": 4, "player": "Bryce Lindsay"},
-        {"fromGame": 6, "player": "Jack Karasinski"}
+        {"fromGame": 6, "player": "Jack Karasinski"},
+        {"fromGame": 12, "player": "Jake West"}
       ],
-      "pickups": []
+      "pickups": [{"date": "2026-12-15", "add": "Jake West", "drop": "Jack Karasinski"}]
     },
     "Michael": {
       "draft": [
@@ -100,7 +101,8 @@
     "Owen Foxwell": {"school": "Wisconsin", "id": "5345014"},
     "Jack Karasinski": {"school": "Northwestern", "id": "5106735"},
     "Ivan Juric": {"school": "Penn State", "id": "5312025"},
-    "Malique Ewin": {"school": "Oregon", "id": "5105546"}
+    "Malique Ewin": {"school": "Oregon", "id": "5105546"},
+    "Jake West": {"school": "Northwestern", "id": null}
   },
   "overrides": []
 }

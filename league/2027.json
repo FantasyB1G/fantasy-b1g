@@ -31,8 +31,12 @@
         "Christian Gurdak",
         "Owen Foxwell"
       ],
-      "bench": [{"fromGame": 1, "player": "David Mirkovic"}, {"fromGame": 11, "player": "Eric Dailey Jr."}],
-      "pickups": []
+      "bench": [
+        {"fromGame": 1, "player": "David Mirkovic"},
+        {"fromGame": 11, "player": "Eric Dailey Jr."},
+        {"fromGame": 12, "player": "Owen Foxwell"}
+      ],
+      "pickups": [{"date": "2026-12-15", "add": "Malique Ewin", "drop": "Eric Dailey Jr."}]
     },
     "Brett": {
       "draft": [
@@ -95,7 +99,8 @@
     "Samet Yigitoglu": {"school": "Indiana", "id": "5238184"},
     "Owen Foxwell": {"school": "Wisconsin", "id": "5345014"},
     "Jack Karasinski": {"school": "Northwestern", "id": "5106735"},
-    "Ivan Juric": {"school": "Penn State", "id": "5312025"}
+    "Ivan Juric": {"school": "Penn State", "id": "5312025"},
+    "Malique Ewin": {"school": "Oregon", "id": null}
   },
   "overrides": []
 }

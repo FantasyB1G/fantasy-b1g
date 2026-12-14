@@ -52,7 +52,8 @@
       "bench": [
         {"fromGame": 1, "player": "Ivan Juric"},
         {"fromGame": 4, "player": "Moustapha Thiam"},
-        {"fromGame": 11, "player": "Trey McKenney"}
+        {"fromGame": 11, "player": "Trey McKenney"},
+        {"fromGame": 13, "player": "Moustapha Thiam"}
       ],
       "pickups": [{"date": "2026-12-15", "add": "Braden Frager", "drop": "Nolan Winter"}]
     },

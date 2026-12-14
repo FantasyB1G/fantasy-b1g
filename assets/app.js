@@ -1572,44 +1572,143 @@
     [13, 1, 12, 0.72], [42, 0.5, 13, 0.62], [70, 1, 12, 0.8]];
   var GIFT_COLORS = [["#c62828", "#f2c14e"], ["#1e7a46", "#f4f1ea"], ["#2a5db0", "#f2c14e"], ["#f4f1ea", "#c62828"], ["#7b3fa0", "#f4f1ea"],
     ["#d9822b", "#1e7a46"], ["#0f6e6e", "#f4f1ea"], ["#b0173c", "#f4f1ea"], ["#f2c14e", "#c62828"], ["#24395f", "#d9d9d9"]];
+  // Grades go by career FP per game (max = upper bound). Each player always
+  // gets the same gift (picked from his grade by a hash of his key); the quip
+  // comes from that gift's lines plus the grade's.
+  // Tokens: {name} {last} {avg} {gp} {final} (his last league season).
   var GRADES = [
-    { id: "empty", max: 0, label: "An empty box", quips: [
-      "{name} made a roster but never logged a single fantasy game. You unwrapped an empty box, which is still more than he ever gave his owner.",
-      "Shake it all you want. There&rsquo;s nothing in here. {last} never played a counted game." ] },
-    { id: "coal", max: 12, label: "Lump of coal", quips: [
-      "{avg} fantasy points a night. Santa didn&rsquo;t even wrap this one, he just left the soot on it.",
-      "Somebody was naughty. {avg} per game is technically a gift, the same way coal is technically fuel.",
-      "This is a lump of coal with a jersey number. At least coal keeps you warm.",
-      "Check the receipt. Oh wait, there isn&rsquo;t one. Nobody is taking this back." ] },
-    { id: "sweater", max: 17, label: "Ugly sweater", quips: [
-      "Itchy, unflattering, and you&rsquo;ll only pull it out once a year. {avg} fantasy points a night.",
-      "Like getting socks: technically you needed them, but nobody wanted them.",
-      "Grandma tried. {last} tried. Neither of them really got there.",
-      "It&rsquo;s the thought that counts, and not a lot of thought went into this one." ] },
-    { id: "card", max: 22, label: "Applebee&rsquo;s gift card", quips: [
-      "Perfectly fine. Nobody&rsquo;s posting about it, but you&rsquo;ll use it eventually.",
-      "{avg} fantasy points a night: useful, forgettable, regifted by February.",
-      "The kind of gift you say &ldquo;oh, nice&rdquo; about and mean about 60%.",
-      "Solid role player. Santa found him in the clearance aisle, but he works." ] },
-    { id: "airpods", max: 26, label: "New AirPods", quips: [
-      "Now we&rsquo;re talking. {avg} a night is a gift you actually keep.",
-      "Not the top item on your list, but Santa definitely read the list.",
-      "A starter every night. No gift receipt needed: you&rsquo;re not returning this.",
-      "Nice. Somebody in the North Pole did their homework." ] },
-    { id: "ps5", max: 30, label: "A PS5", quips: [
-      "Someone&rsquo;s been very good this year. This is the gift you show off at the family party.",
-      "This is the one you save to open last on purpose.",
-      "Absolute sleigh. {avg} a night has the rest of the league checking the naughty list.",
-      "The other managers are going to want to see the receipt on this one." ] },
-    { id: "bbgun", max: Infinity, label: "Red Ryder BB gun", quips: [
-      "The official Red Ryder carbine action 200-shot range model air rifle of fantasy players. You&rsquo;ll shoot your eye out.",
+    { id: "empty", max: 0, name: "Empty box", quips: [], gifts: [
+      { label: "An empty box", quips: [
+        "{name} made a roster but never logged a single fantasy game. You unwrapped an empty box, which is still more than he ever gave his owner.",
+        "Shake it all you want. There’s nothing in here. {last} never played a counted game." ] },
+      { label: "Just the wrapping paper", quips: [
+        "You got the paper. That’s it. {name} never played a counted game, so Santa kept the gift and handed you the trash." ] },
+      { label: "An IOU from Santa", quips: [
+        "A handwritten IOU. {name} was rostered but never played a counted game, and Santa is not good for it." ] } ] },
+    { id: "coal", max: 12, name: "Naughty, naughty", quips: [
+      "Check the receipt. Oh wait, there isn’t one. Nobody is taking this back." ], gifts: [
+      { label: "Lump of coal", quips: [
+        "{avg} fantasy points a night. Santa didn’t even wrap this one, he just left the soot on it.",
+        "Somebody was naughty. {avg} per game is technically a gift, the same way coal is technically fuel.",
+        "This is a lump of coal with a jersey number. At least coal keeps you warm." ] },
+      { label: "A bag of reindeer droppings", quips: [
+        "Rudolph had a big Christmas Eve. So did Santa’s scouting department, apparently. {avg} a night." ] },
+      { label: "A participation trophy", quips: [
+        "{avg} fantasy points a night. Everybody gets one of these. Even him." ] } ] },
+    { id: "naughty", max: 15, name: "Naughty list", quips: [
+      "Santa checked his list twice. You’re on the other one." ], gifts: [
+      { label: "Fruitcake", quips: [
+        "Dense, nobody wants it, and it’s been passed around the league for years. {avg} a night.",
+        "Fruitcake lasts forever. So did every wait for {last} to have a good game." ] },
+      { label: "An expired gift card", quips: [
+        "It’s a gift card. It expired in {final}, right around when {last} did." ] },
+      { label: "A single sock", quips: [
+        "One sock. Where’s the other one? Same place as {last}’s jump shot." ] },
+      { label: "A dollar-store candy cane", quips: [
+        "Slightly stale, a little sticky, {avg} fantasy points a night. Santa shopped at the Dollar Tree this year." ] } ] },
+    { id: "sweater", max: 18, name: "It’s the thought that counts", quips: [
+      "It’s the thought that counts, and not a lot of thought went into this one." ], gifts: [
+      { label: "Ugly Christmas sweater", quips: [
+        "Itchy, unflattering, and you’ll only pull it out once a year. {avg} fantasy points a night.",
+        "Grandma tried. {last} tried. Neither of them really got there." ] },
+      { label: "Tube socks", quips: [
+        "Like getting socks: technically you needed them, but nobody wanted them." ] },
+      { label: "A clip-on tie", quips: [
+        "You’ll wear it once, to a work thing, and forget you own it. {avg} a night." ] },
+      { label: "A Chia Pet", quips: [
+        "Ch-ch-ch-chia! Takes forever to grow and never looks like the picture on the box. Classic {last}." ] } ] },
+    { id: "stocking", max: 20, name: "Stocking stuffer", quips: [
+      "Not bad for something that fit in a stocking." ], gifts: [
+      { label: "A scratch-off ticket", quips: [
+        "You scratched it. You won two bucks. {avg} a night is about that same feeling." ] },
+      { label: "A Yankee Candle", quips: [
+        "Smells like Balsam &amp; Cedar and mild disappointment. Burned for {gp} games." ] },
+      { label: "A Bath &amp; Body Works set", quips: [
+        "Every year somebody gets one. This year it’s you, and it’s {last}." ] },
+      { label: "Christmas pajamas", quips: [
+        "Matching family pajamas. Cozy, harmless, not winning you anything." ] } ] },
+    { id: "card", max: 22, name: "Gift card", quips: [
+      "The kind of gift you say “oh, nice” about and mean about 60%." ], gifts: [
+      { label: "Applebee’s gift card", quips: [
+        "Perfectly fine. Nobody’s posting about it, but you’ll use it eventually.",
+        "{avg} fantasy points a night: useful, forgettable, regifted by February." ] },
+      { label: "Olive Garden gift card", quips: [
+        "Unlimited breadsticks, limited upside. {avg} a night." ] },
+      { label: "A Costco rotisserie chicken", quips: [
+        "Cheap, always there, and nobody has ever been excited about it. That’s {last}." ] },
+      { label: "A $25 Amazon gift card", quips: [
+        "Solid role player. Santa found him in the clearance aisle, but he works." ] } ] },
+    { id: "nice", max: 24, name: "Nice list", quips: [
+      "Nice. Somebody in the North Pole did their homework." ], gifts: [
+      { label: "A Stanley cup", quips: [
+        "Everybody wanted one a couple of years ago, and it still holds up. {avg} a night." ] },
+      { label: "A heated blanket", quips: [
+        "Warm, dependable, and you’ll use it every night of the season." ] },
+      { label: "An air fryer", quips: [
+        "Not flashy, but you’ll be shocked how often you use it. A solid {avg} a night." ] },
+      { label: "A Bluetooth speaker", quips: [
+        "Shows up, makes some noise, gets the job done." ] } ] },
+    { id: "verynice", max: 26, name: "Very nice list", quips: [
+      "Not the top item on your list, but Santa definitely read the list." ], gifts: [
+      { label: "New AirPods", quips: [
+        "Now we’re talking. {avg} a night is a gift you actually keep.",
+        "A starter every night. No gift receipt needed: you’re not returning this." ] },
+      { label: "A Yeti cooler", quips: [
+        "Built to last and keeps producing. {avg} a night, every night." ] },
+      { label: "A Ninja Creami", quips: [
+        "The gift you didn’t know you wanted until it was in your lineup." ] },
+      { label: "A Nintendo Switch", quips: [
+        "Fun, reliable, and everybody in the house wants a turn." ] } ] },
+    { id: "big", max: 28, name: "Big ticket", quips: [
+      "Someone’s been very good this year." ], gifts: [
+      { label: "A PS5", quips: [
+        "This is the gift you show off at the family party.",
+        "This is the one you save to open last on purpose." ] },
+      { label: "A 75-inch TV", quips: [
+        "Santa had to back the sleigh up to the front door for this one. {avg} a night." ] },
+      { label: "A Peloton", quips: [
+        "Expensive, impressive, and it actually gets used. Rare combo." ] },
+      { label: "New golf clubs", quips: [
+        "New driver, new irons, {avg} fantasy points a night. Your buddies are jealous." ] } ] },
+    { id: "jackpot", max: 30, name: "Jackpot", quips: [
+      "The other managers are going to want to see the receipt on this one." ], gifts: [
+      { label: "Courtside seats", quips: [
+        "Courtside. You can hear the coaches yell. {avg} a night, up close." ] },
+      { label: "A puppy with a bow on it", quips: [
+        "A puppy in a box with a bow on top. Everybody in the room just lost it. That’s what {avg} a night does." ] },
+      { label: "A week in Cabo", quips: [
+        "Wheels up. {avg} fantasy points a night is a vacation for your lineup." ] },
+      { label: "A sleigh upgrade", quips: [
+        "Absolute sleigh. {avg} a night has the rest of the league checking the naughty list." ] } ] },
+    { id: "legend", max: Infinity, name: "Legendary", quips: [
       "{avg} fantasy points a night. Santa pulled him out of his own starting lineup to give him to you.",
       "Every other gift under this tree just got worse by comparison.",
-      "Merry Christmas, you lucky dog. This is the one everybody wanted." ] },
+      "Merry Christmas, you lucky dog. This is the one everybody wanted." ], gifts: [
+      { label: "Red Ryder BB gun", quips: [
+        "The official Red Ryder carbine action 200-shot range model air rifle of fantasy players. You’ll shoot your eye out." ] },
+      { label: "The leg lamp", quips: [
+        "It’s a major award! Put it in the front window so the whole league can see it. {avg} a night." ] },
+      { label: "A Lexus with a giant bow", quips: [
+        "You walked outside and it was in the driveway with a bow on top. {avg} a night. A December to Remember." ] } ] },
   ];
+  // one-off gifts by player key; "best" is whoever has the most career FP
+  var SANTA_SPECIAL = {
+    "lg gill": { label: "Buyer’s remorse", quips: [
+      "This one seemed a lot better when you bought it. {name} was drafted in {final} and never played a single counted game.",
+      "It looked great in the store. Then you got it home and {name} never logged a counted fantasy game." ] },
+    best: { label: "A rubber ass", quips: [
+      "{name}: the most career fantasy points in league history, {total} of them. And Santa got you a rubber ass. Merry Christmas. Don’t ask questions.",
+      "The greatest player this league has ever seen, and the gift is a rubber ass. {total} career fantasy points. Squeeze it with pride." ] },
+  };
   function santaGrade(p) {
-    if (!p.gp) return GRADES[0];
-    for (var i = 1; i < GRADES.length; i++) if (p.avg < GRADES[i].max) return GRADES[i];
+    var i = 0;
+    if (p.gp) for (i = 1; i < GRADES.length - 1 && p.avg >= GRADES[i].max; i++);
+    var gr = GRADES[i], h = 0;
+    for (var k = 0; k < p.key.length; k++) h = (h * 31 + p.key.charCodeAt(k)) % 100003;
+    var best = santaPool().reduce(function (a, b) { return b.t > a.t ? b : a; });
+    var gift = SANTA_SPECIAL[p.key] || (p.key === best.key && SANTA_SPECIAL.best) || gr.gifts[h % gr.gifts.length];
+    if (gift !== gr.gifts[h % gr.gifts.length]) return { id: gr.id, name: gr.name, rank: i, label: gift.label, quips: gift.quips };
+    return { id: gr.id, name: gr.name, rank: i, label: gift.label, quips: gift.quips.concat(gr.quips) };
   }
   function santaPool() {
     return IDX.players.filter(function (p) { return p.status !== "active" && p.status !== "mmOnly" && p.years.length; });
@@ -1732,12 +1831,14 @@
 
     function showCard(p) {
       var g = santaGrade(p), last = p.name.split(" ").slice(1).join(" ") || p.name;
-      var fill = function (s) { return s.replace(/\{name\}/g, esc(p.name)).replace(/\{last\}/g, esc(last)).replace(/\{avg\}/g, fmt1(p.avg)); };
-      var extras = [];
+      var fill = function (s) { return s.replace(/\{name\}/g, esc(p.name)).replace(/\{last\}/g, esc(last)).replace(/\{avg\}/g, fmt1(p.avg)).replace(/\{gp\}/g, p.gp).replace(/\{total\}/g, fmt(p.t)).replace(/\{final\}/g, seasonLabel(p.years[p.years.length - 1])); };
+      var extras = [], schools = (p.schools && p.schools.length ? p.schools : [p.school]).filter(Boolean);
       if (p.status === "hof") extras.push("Bonus: he&rsquo;s a Hall of Famer, so this one comes with a display case.");
+      if (schools.indexOf("Purdue") >= 0) extras.push(pick(["He&rsquo;s a Boilermaker, so it comes with a gift receipt for Waldo.",
+        "Purdue guy, so Santa tucked in a gift receipt for Waldo. He&rsquo;ll know what to do with it.",
+        "Heads up: there&rsquo;s a gift receipt taped to the bottom for Waldo. Purdue guys always come with one."]));
       if (p.rings) extras.push("Comes with " + (p.rings > 1 ? p.rings + " championship rings" : "a championship ring") + ". Gift-wrapped in gold.");
       if (p.gp && p.gp < 8) extras.push("Small print: only " + p.gp + " game" + (p.gp > 1 ? "s" : "") + " in the league. Santa ran out of wrapping paper.");
-      var schools = (p.schools && p.schools.length ? p.schools : [p.school]).filter(Boolean);
       var seasons = p.seasons.map(function (s) {
         return "<tr><td>" + seasonLabel(s.year) + "</td><td>" + mgr(s.m) + "</td><td class='n'>" + s.gp + "</td>" + statCells(s.s) + "<td class='n strong'>" + fmt(s.t) + "</td><td class='n'>" + fmt1(s.gp ? s.t / s.gp : 0) + "</td></tr>";
       });
@@ -1747,7 +1848,7 @@
         '<div class="sc-kicker">You got&hellip;</div><h2>' + esc(p.name) + " " + statusBadge(p.status === "hof" ? "hof" : "") + "</h2>" +
         '<div class="sc-sub">' + schools.map(function (s) { return '<span class="quiz-sch">' + logo(s, 18) + esc(s) + "</span>"; }).join(" &rarr; ") + " &middot; " + yearsText(p.years) +
         " &middot; " + p.owners.map(function (m) { return '<span class="mgr">' + sw(m) + "<span>" + esc(m) + "</span></span>"; }).join(" ") + "</div>" +
-        '<div class="sc-grade">' + g.label + "</div></div>" +
+        '<div class="sc-grade">' + g.label + '</div><span class="sc-tier">' + g.name + " &middot; grade " + g.rank + " of " + (GRADES.length - 1) + "</span></div>" +
         '<div class="sc-main"><p class="sc-quip">' + fill(pick(g.quips)) + (extras.length ? " " + extras.join(" ") : "") + "</p>" +
         '<div class="sc-tiles"><div><b>' + fmt1(p.avg) + "</b><span>FP per game</span></div><div><b>" + fmt(p.gp) + "</b><span>Games</span></div><div><b>" + fmt(p.t) +
         "</b><span>Career FP</span></div><div><b>" + (p.rings || 0) + "</b><span>Rings</span></div></div>" +

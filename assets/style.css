@@ -490,12 +490,17 @@ main.quiz-with-board { max-width: 1840px; }
   border-radius: 8px; padding: 5px 10px;
 }
 .santa-chip span { color: var(--muted); }
-.g-empty, .g-coal { --g: #3a3a3a; --g-ink: #fff; }
-.g-sweater { --g: #b3261e; --g-ink: #fff; }
-.g-card { --g: #a06b00; --g-ink: #fff; }
-.g-airpods { --g: #1c5cab; --g-ink: #fff; }
-.g-ps5 { --g: #1e7a46; --g-ink: #fff; }
-.g-bbgun { --g: #b8860b; --g-ink: #fff; }
+.g-empty { --g: #4a4a4a; }
+.g-coal { --g: #262626; }
+.g-naughty { --g: #6e1c1c; }
+.g-sweater { --g: #b3261e; }
+.g-stocking { --g: #8a4b9e; }
+.g-card { --g: #a06b00; }
+.g-nice { --g: #2f6f9f; }
+.g-verynice { --g: #1c5cab; }
+.g-big { --g: #1e7a46; }
+.g-jackpot { --g: #0f6e5a; }
+.g-legend { --g: #b8860b; }
 .santa-card {
   width: min(640px, calc(100vw - 24px)); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 14px;
   background: var(--surface); color: var(--ink); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45); overflow: hidden;
@@ -516,6 +521,7 @@ main.quiz-with-board { max-width: 1840px; }
 .sc-sub { font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .sc-sub .mgr { color: #fff; font-weight: 600; gap: 5px; }
 .sc-sub .tlogo { background: #fff; border-radius: 3px; }
+.sc-tier { font-size: 12px; opacity: 0.85; margin-left: 8px; }
 .sc-grade { display: inline-block; margin-top: 10px; font-weight: 750; font-size: 15px; padding: 4px 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.25); }
 .sc-x { position: absolute; top: 8px; right: 10px; font-size: 26px; line-height: 1; background: none; border: 0; color: #fff; cursor: pointer; opacity: 0.8; }
 .sc-main { padding: 16px 20px 18px; }

@@ -1752,11 +1752,11 @@
         '<div class="sc-tiles"><div><b>' + fmt1(p.avg) + "</b><span>FP per game</span></div><div><b>" + fmt(p.gp) + "</b><span>Games</span></div><div><b>" + fmt(p.t) +
         "</b><span>Career FP</span></div><div><b>" + (p.rings || 0) + "</b><span>Rings</span></div></div>" +
         '<div class="sc-line">' + p.s.map(function (v, i) { return "<span><b>" + fmt(v) + "</b> " + LABEL[STATS[i]].toLowerCase() + "</span>"; }).join("") + "</div>" +
-        '<h3>Season by season</h3>' + table("<th>Season</th><th>Owner</th>" + th("GP", 1) + statHeads() + th("FP", 1) + th("Avg", 1), seasons) +
+        '<h3>Season by season</h3>' + table("<th>Season</th><th><span class='sc-own'>Owner</span></th>" + th("GP", 1) + statHeads() + th("FP", 1) + th("Avg", 1), seasons) +
         '<div class="sc-game" id="sn-game"><span class="muted">Digging a random night out of the archives&hellip;</span></div>' +
-        '<div class="sc-foot"><a href="#/player/' + encodeURIComponent(p.key) + '" data-close>Full career page</a><button type="button" class="btn" data-close>Back to the tree</button></div></div>';
+        '</div><div class="sc-foot"><a href="#/player/' + encodeURIComponent(p.key) + '" data-close>Full career page</a><button type="button" class="btn" data-close>Back to the tree</button></div>';
       if (!dlg.open) dlg.showModal();
-      dlg.scrollTop = 0;
+      dlg.querySelector(".sc-main").scrollTop = 0;
       Promise.all(p.years.map(seasonFile)).then(function (files) {
         var games = [];
         files.forEach(function (season) {
@@ -1776,7 +1776,7 @@
         function line(x) {
           return x.s.map(function (v, i) { return v + " " + LABEL[STATS[i]].toLowerCase(); }).join(", ") + " = <b>" + x.fp + " FP</b>";
         }
-        el.innerHTML = "<h3>A random night from the archives</h3><p class='sc-night'><span class='muted'>" + seasonLabel(r.y) + ", game " + r.n + " " + esc(r.o || "") + "</span><br>" + line(r) + (note ? " <em>" + note + "</em>" : "") + "</p>" +
+        el.innerHTML = "<h3>A random night from the archives</h3><p class='sc-night'><span class='muted'>" + seasonLabel(r.y) + ", game " + r.n + " " + esc(r.o || "") + "</span><br>" + line(r) + (note ? " <em class='" + (r.fp >= 25 ? "" : "bad") + "'>" + note + "</em>" : "") + "</p>" +
           (best !== r ? "<p class='muted' style='font-size:13px;margin:4px 0 0'>Career best: " + best.fp + " FP, " + seasonLabel(best.y) + " " + esc(best.o || "") + "</p>" : "");
       });
     }

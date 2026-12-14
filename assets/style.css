@@ -497,16 +497,21 @@ main.quiz-with-board { max-width: 1840px; }
 .g-ps5 { --g: #1e7a46; --g-ink: #fff; }
 .g-bbgun { --g: #b8860b; --g-ink: #fff; }
 .santa-card {
-  width: min(640px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 0; border: 0; border-radius: 14px;
-  background: var(--surface); color: var(--ink); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45); overflow: auto;
+  width: min(640px, calc(100vw - 24px)); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 14px;
+  background: var(--surface); color: var(--ink); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45); overflow: hidden;
 }
+/* header and footer stay put; only the middle scrolls */
+.santa-card[open], .santa-card #sn-body { display: flex; flex-direction: column; min-height: 0; }
+.santa-card #sn-body { flex: 1; }
+.sc-top, .sc-foot { flex: none; }
+.sc-main { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .santa-card::backdrop { background: rgba(5, 10, 25, 0.6); backdrop-filter: blur(2px); }
 .santa-card[open] { animation: santa-card-in 0.35s cubic-bezier(0.2, 1.2, 0.4, 1); }
 .sc-top {
   position: relative; padding: 18px 20px 16px; color: #fff;
   background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0 12px, transparent 12px 24px), var(--g);
 }
-.sc-top h2 { font-size: 26px; margin: 2px 0 6px; }
+.sc-top h2 { font-size: 26px; margin: 2px 0 6px; padding-right: 32px; overflow-wrap: anywhere; }
 .sc-kicker { font-size: 13px; text-transform: uppercase; letter-spacing: 0.8px; opacity: 0.85; }
 .sc-sub { font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .sc-sub .mgr { color: #fff; font-weight: 600; gap: 5px; }
@@ -527,12 +532,32 @@ main.quiz-with-board { max-width: 1840px; }
 .sc-game { margin-top: 4px; }
 .sc-night { margin: 0; font-size: 15px; line-height: 1.6; }
 .sc-night em { color: var(--good); font-style: normal; font-weight: 650; }
-.sc-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; gap: 10px; }
+.sc-night em.bad { color: var(--bad); }
+.sc-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 20px; border-top: 1px solid var(--border); background: var(--surface); }
 @media (max-width: 600px) {
   .santa-scene { aspect-ratio: 3 / 4; }
   .santa-tree { height: 64%; bottom: 22%; }
   .gift { --k: 1.4; }
-  .sc-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* every card the same size on a phone, fitting the screen */
+  .santa-card { width: calc(100vw - 16px); height: calc(100vh - 24px); height: calc(100dvh - 24px); max-height: none; border-radius: 12px; }
+  .sc-top { padding: 12px 14px 12px; }
+  .sc-top h2 { font-size: 21px; margin: 0 0 4px; }
+  .sc-kicker { font-size: 11px; }
+  .sc-grade { margin-top: 6px; font-size: 13px; padding: 3px 9px; }
+  .sc-x { top: 4px; right: 6px; font-size: 30px; padding: 4px 8px; }
+  .sc-main { padding: 12px 14px 14px; }
+  .sc-quip { font-size: 15px; margin-bottom: 10px; }
+  .sc-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .sc-tiles div { padding: 6px 7px; }
+  .sc-tiles b { font-size: 17px; }
+  .sc-tiles span { font-size: 10.5px; line-height: 1.2; display: block; }
+  .sc-main h3 { margin: 12px 0 4px; }
+  .sc-main table { font-size: 12px; }
+  .sc-main th, .sc-main td { padding: 3px 3px; }
+  .sc-main th { font-size: 10px; letter-spacing: 0; }
+  .sc-main .mgr span:last-child, .sc-own { display: none; }  /* owner swatch only; the name is in the header */
+  .sc-night { font-size: 14px; }
+  .sc-foot { padding: 8px 14px calc(8px + env(safe-area-inset-bottom)); }
 }
 @keyframes santa-fall { to { transform: translate(var(--x), 105vh); } }
 @keyframes santa-twinkle { 50% { opacity: 0.25; } }

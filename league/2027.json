@@ -54,7 +54,7 @@
         {"fromGame": 4, "player": "Moustapha Thiam"},
         {"fromGame": 11, "player": "Trey McKenney"}
       ],
-      "pickups": []
+      "pickups": [{"date": "2026-12-15", "add": "Braden Frager", "drop": "Nolan Winter"}]
     },
     "Falan": {
       "draft": [
@@ -102,7 +102,8 @@
     "Jack Karasinski": {"school": "Northwestern", "id": "5106735"},
     "Ivan Juric": {"school": "Penn State", "id": "5312025"},
     "Malique Ewin": {"school": "Oregon", "id": "5105546"},
-    "Jake West": {"school": "Northwestern", "id": "5221322"}
+    "Jake West": {"school": "Northwestern", "id": "5221322"},
+    "Braden Frager": {"school": "Nebraska", "id": null}
   },
   "overrides": []
 }

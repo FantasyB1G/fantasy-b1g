@@ -390,7 +390,12 @@
         var mark = pk ? '<span class="add">+</span>' : "";
         if (r.s) cells += "<td class='c' style='" + heat(sum(r.s)) + "' title='" + esc(tipTxt) + "'>" + mark + sum(r.s) + "</td>";
         else if (r.x) cells += "<td class='c nc' title='" + esc(tipTxt) + "'>" + mark + "(" + sum(r.x) + ")</td>";
-        else if (r.st === "pending") cells += "<td class='c nc' title='" + esc(tipTxt) + "'>" + mark + (r.b ? '<span class="proj">bn</span>' : "") + "</td>";  // upcoming: show who's set to sit
+        else if (r.st === "pending") {
+          // upcoming: show who's set to sit -- or "sub" if a starter already missed this game #
+          var out = r.b ? g.filter(function (x) { return x.p && !x.b && x.st === "dnp"; }).map(function (x) { return x.p; }) : [];
+          if (out.length) tipTxt += " [will count: " + out.join(", ") + " didn't play]";
+          cells += "<td class='c nc' title='" + esc(tipTxt) + "'>" + mark + (r.b ? '<span class="proj">' + (out.length ? "sub" : "bn") + "</span>" : "") + "</td>";
+        }
         else cells += "<td class='c nc' title='" + esc(tipTxt) + "'>" + mark + (r.b ? "bn" : "-") + "</td>";
       });
       var l = lines[p];
@@ -400,7 +405,7 @@
     tot.forEach(function (s) { tcells += "<td class='c'>" + (s.any ? s.t : "") + "</td>"; });
     rows.push("<tr class='total'><td class='pl'>Team</td>" + tcells + "<td class='n'>" + fmt(sum(tot.map(function (s) { return s.t; }))) + "</td></tr>");
     return table(head, rows, "mx") + '<p class="muted" style="font-size:12px;margin:8px 0 0">Fantasy points (PTS+REB+AST+STL+BLK) per game. ' +
-      "(n) = bench player, not counted. bn in an upcoming game = set to start on the bench. + = first game after a pickup. Hover a cell for the stat line.</p>";
+      "(n) = bench player, not counted. bn in an upcoming game = set to start on the bench; sub = bench player who will count because a starter missed that game #. + = first game after a pickup. Hover a cell for the stat line.</p>";
   }
 
   function seasonPlayersTable(season, m) {
